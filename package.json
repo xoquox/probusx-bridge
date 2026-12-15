@@ -1,8 +1,8 @@
 {
   "name": "probusx-bridge-pruefungen",
-  "version": "0.6.1",
+  "version": "0.7.0",
   "private": true,
-  "description": "Browserpr\u00fcfungen f\u00fcr die ProBusX Bridge und die HA-Karte",
+  "description": "Browserprüfungen für die ProBusX Bridge und die HA-Karte",
   "scripts": {
     "test": "node tests/test_panel.cjs && node firmware/tests/test_browser.cjs && node firmware/tests/test_schema_browser.cjs && node firmware/tests/test_history_browser.cjs"
   },

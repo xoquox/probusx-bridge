@@ -170,6 +170,7 @@ function render(s) {
     !!s.restart_pending ||
     !!s.ota?.pending_verify;
   $('restart').disabled = locked;
+  $('backup-fields').disabled = locked;
   if (restartPhase && s.token !== restartToken && !s.ota?.pending_verify) {
     restartPhase = false;
     $('restart-message').textContent = 'Neustart abgeschlossen. Die Bridge ist wieder erreichbar.';
@@ -336,6 +337,7 @@ async function poll() {
   } catch (error) {
     if (browserPaused) return;
     $('restart').disabled = true;
+    $('backup-fields').disabled = true;
     $('connection').textContent =
       'Verbindung zum Gerät unterbrochen. Nach WLAN-Wechsel die neue IP-Adresse öffnen.';
     $('start').disabled = true;
@@ -1123,3 +1125,75 @@ $('quality-download').onclick = () => {
   setTimeout(() => URL.revokeObjectURL(url), 10000);
 };
 pollDiagnosis();
+
+// Sicherungen enthalten Zugangsdaten. Nur nach bewusster Bedienung übertragen.
+async function backupTransfer(restore) {
+  if ($('backup-fields').disabled) return;
+  const file = $('backup-file').files[0];
+  if (restore && !file) {
+    $('backup-message').textContent = 'Zuerst eine Sicherungsdatei auswählen.';
+    return;
+  }
+  if (
+    restore &&
+    !confirm(
+      'Gespeicherte Einstellungen und Heizungsschema ersetzen? Die Bridge startet danach neu.',
+    )
+  )
+    return;
+  operationPending = true;
+  $('backup-fields').disabled = true;
+  $('backup-message').textContent = restore
+    ? 'Sicherung wird übertragen und geprüft. Buskommunikation pausiert.'
+    : 'Sicherung wird erstellt. Buskommunikation pausiert.';
+  try {
+    const response = await fetch(restore ? '/api/backup/restore' : '/api/backup/export', {
+      method: 'POST',
+      headers: {
+        'X-CSRF-Token': token,
+        ...(restore ? { 'Content-Type': 'application/octet-stream' } : {}),
+      },
+      body: restore ? file : undefined,
+      cache: 'no-store',
+      signal: AbortSignal.timeout(180000),
+    });
+    if (!response.ok) {
+      const error = await response.json();
+      throw new Error(error.error || 'Sicherung fehlgeschlagen: HTTP ' + response.status);
+    }
+    if (restore) {
+      const result = await response.json();
+      if (!result.accepted || !result.restart)
+        throw new Error('Wiederherstellung nicht bestätigt.');
+      restartPhase = true;
+      restartToken = token;
+      restartUntil = Date.now() + 180000;
+      $('restart-message').textContent = 'Sicherung wird beim Neustart übernommen.';
+      $('backup-message').textContent =
+        'Sicherung geprüft. Die Bridge startet neu. Bei geänderten WLAN-Daten die neue Adresse öffnen.';
+      $('backup-file').value = '';
+    } else {
+      const blob = await response.blob();
+      if (!blob.size) throw new Error('Leere Sicherungsdatei. Bitte erneut versuchen.');
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'probusx-' + new Date().toISOString().replaceAll(':', '-') + '.pbxbackup';
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      $('backup-message').textContent =
+        'Sicherung heruntergeladen. Die Buskommunikation läuft wieder.';
+    }
+  } catch (error) {
+    $('backup-message').textContent =
+      error.message +
+      (restore
+        ? ' Bei Verbindungsabbruch kann ein bereits vollständig empfangener Auftrag trotzdem übernommen werden. Geräteadresse prüfen.'
+        : ' Sicherung erneut herunterladen.');
+  } finally {
+    operationPending = false;
+    if (state) render(state);
+  }
+}
+$('backup-download').addEventListener('click', () => backupTransfer(false));
+$('backup-restore').addEventListener('click', () => backupTransfer(true));

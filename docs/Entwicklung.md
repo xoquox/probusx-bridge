@@ -2,16 +2,16 @@
 
 ## Werkzeuge
 
-| Werkzeug | Festgelegte Fassung |
-| --- | --- |
-| Python für Firmwarewerkzeuge | Ab 3.10 |
-| PlatformIO Core | 6.2.0 |
-| PlatformIO-Plattform espressif32 | 6.12.0 |
-| ESP-IDF der Plattform | 5.5.0 |
-| esptool für die Bilderstellung | 4.9.0 aus PlatformIO |
-| C++-Tests | C++17, g++ mit Warnungen als Fehler |
-| HA-Prüfumgebung | Python 3.13, Home Assistant 2025.8.3 |
-| Browserprüfung | Node.js 22, Playwright 1.51.0 |
+| Werkzeug                         | Festgelegte Fassung                  |
+| -------------------------------- | ------------------------------------ |
+| Python für Firmwarewerkzeuge     | Ab 3.10                              |
+| PlatformIO Core                  | 6.2.0                                |
+| PlatformIO-Plattform espressif32 | 6.12.0                               |
+| ESP-IDF der Plattform            | 5.5.0                                |
+| esptool für die Bilderstellung   | 4.9.0 aus PlatformIO                 |
+| C++-Tests                        | C++17, g++ mit Warnungen als Fehler  |
+| HA-Prüfumgebung                  | Python 3.13, Home Assistant 2025.8.3 |
+| Browserprüfung                   | Node.js 22, Playwright 1.51.0        |
 
 Die konkreten Pakete stehen in den Konfigurationsdateien.
 Ein Build benötigt beim ersten Aufruf Internetzugriff für die Werkzeuge.
@@ -93,10 +93,10 @@ Ohne weitere Sprachdatei verwendet HA den Standardtext.
 1. Die Projektversion in `VERSION` ändern.
 2. Die Firmwareversion in `firmware/version.txt` ändern.
 3. Die Integrationsversion in `manifest.json` nur bei einer geänderten Integration ändern.
-3. Den Versionsabschnitt im README aktualisieren.
-4. Die Änderung in `AENDERUNGEN.md` beschreiben.
-5. Alle betroffenen Prüfungen ausführen.
-6. Die Abbilder aus genau diesem Quellstand erzeugen.
+4. Den Versionsabschnitt im README aktualisieren.
+5. Die Änderung in `AENDERUNGEN.md` beschreiben.
+6. Alle betroffenen Prüfungen ausführen.
+7. Die Abbilder aus genau diesem Quellstand erzeugen.
 
 ## GitHub-Abläufe
 
@@ -130,3 +130,20 @@ Nach einer Änderung von `firmware/version.txt` zuerst den Build bereinigen:
 Dann wie oben bauen und `verify_firmware.py` ausführen. Dadurch kann keine alte
 CMake-Anwendungsbeschreibung mit der vorherigen Version in das Paket gelangen.
 Unter Windows denselben Aufruf mit `.venv\Scripts\python.exe` ausführen.
+
+## Projektumgebung unter NixOS
+
+Die generischen ESP32-Werkzeuge benötigen unter NixOS eine passende Laufzeitumgebung.
+Diese Umgebung gehört zum Projekt und verwendet keine anderen Projektverzeichnisse.
+
+```sh
+python3 -m venv .venv-build
+nix-build tools/firmware-env.nix -o .venv-build/fhs
+.venv-build/fhs/bin/probusx-firmware-env tools/build-local.sh
+```
+
+Das Skript installiert die festgelegten Buildwerkzeuge, bereinigt den Build und erstellt beide Abbilder.
+Es prüft anschließend Version, Partitionslayout und Prüfsummen.
+PlatformIO-Pakete und Download-Cache bleiben unter `.venv-build/` erhalten.
+Nach dem ersten Aufbau werden vorhandene Pakete weiterverwendet.
+Die Abbilder liegen unter `firmware/abbilder/`.

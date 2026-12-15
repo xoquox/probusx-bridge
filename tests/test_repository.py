@@ -61,7 +61,7 @@ class RepositoryTests(unittest.TestCase):
 
     def test_local_documentation_links_exist(self):
         for document in ROOT.rglob("*.md"):
-            if any(part in {"node_modules", ".pio", "dist", ".git"} for part in document.parts):
+            if any(part.startswith(".venv") or part in {"node_modules", ".pio", "dist", ".git"} for part in document.parts):
                 continue
             for target in re.findall(
                 r"\[[^\]]*\]\(([^)]+)\)", document.read_text(encoding="utf-8")
@@ -94,6 +94,7 @@ class RepositoryTests(unittest.TestCase):
                 "README.md",
                 ".env",
                 "privat.pbxs",
+                "privat.pbxbackup",
                 ".git/config",
                 "firmware/.pio/build/datei",
                 "firmware/src/main.cpp",
@@ -130,8 +131,8 @@ class RepositoryTests(unittest.TestCase):
             (ROOT / "home_assistant/custom_components/probusx/manifest.json").read_text()
         )
         self.assertEqual(manifest["version"], "0.3.1")
-        self.assertEqual((ROOT / "firmware/version.txt").read_text().strip(), "3.6.1")
-        self.assertEqual((ROOT / "VERSION").read_text().strip(), "0.6.1")
+        self.assertEqual((ROOT / "firmware/version.txt").read_text().strip(), "3.7.0")
+        self.assertEqual((ROOT / "VERSION").read_text().strip(), "0.7.0")
         base = ROOT / "home_assistant/custom_components/probusx"
         self.assertEqual(
             json.loads((base / "strings.json").read_text()),

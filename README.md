@@ -40,7 +40,7 @@ Aufbau und Beschriftungen der aktuellen Weboberfläche weichen davon ab.
 | Datenaufzeichnung | RAM-Verlauf mit einstellbarem Speicherintervall; Rohaufnahmen im PBXS-Format |
 | Diagnose | CRC-Prüfung der bekannten Telegrammfamilien und Fehlerzähler |
 | WLAN | Zugangspunktliste, automatische Wahl, feste BSSID-Bindung und Ersatzhotspot |
-| Wartung | OTA-Update und Neustart |
+| Wartung | OTA-Update, Neustart sowie [Sicherung und Wiederherstellung](docs/Sicherung.md) von Einstellungen und Schema |
 
 Der RAM-Verlauf beginnt nach jedem Neustart neu.
 Alle Webfunktionen arbeiten auch ohne MQTT-Broker und Home Assistant.

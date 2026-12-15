@@ -53,15 +53,15 @@ python tools/pruefen.py --replay grund.bin tasten.bin
 Die Wiedergabe prüft 1-, 7- und 1024-Byte-Blöcke.
 Die Aufnahmen enthalten zusammen:
 
-| Familie | Anzahl |
-| --- | ---: |
-| Hauptwerte | 360 |
-| F1-Werte | 720 |
-| Display | 720 |
-| Kurzstatus | 2879 |
-| Reglerabfragen | 5028 |
-| Weitere Kurztelegramme | 720 |
-| Tastenantworten | 106 |
+| Familie                | Anzahl |
+| ---------------------- | -----: |
+| Hauptwerte             |    360 |
+| F1-Werte               |    720 |
+| Display                |    720 |
+| Kurzstatus             |   2879 |
+| Reglerabfragen         |   5028 |
+| Weitere Kurztelegramme |    720 |
+| Tastenantworten        |    106 |
 
 4065 Telegramme gehören zu Familien mit bestätigter CRC-Regel.
 Alle 4065 bestehen die Prüfung in den ursprünglichen Aufnahmen.
@@ -241,3 +241,25 @@ Ein Dauertest mit schwachem WLAN muss weiterhin am Board erfolgen.
 Zusätzlich wird der tatsächliche begrenzte Socket-Sendeweg geprüft: nach Fristablauf keine
 weitere Sendung, Nullfortschritt als Fehler und nachfolgend wieder eine erfolgreiche Sendung.
 Die Zeitgrenzenprüfung umfasst auch den Überlauf des 32-Bit-Millisekundenzählers.
+
+## Sicherung prüfen
+
+Die Basisprüfung enthält Format-, CRC-, Einstell- und Wiederanlauftests.
+Zusätzlich die produktiven HTTP-Handler und Flash-Vorgänge mit SDK-cJSON prüfen:
+
+```sh
+PROBUSX_IDF_PATH=/pfad/zum/framework-espidf python -m unittest discover -s firmware/tests -p test_backup.py -v
+```
+
+Die Testumgebung simuliert den Flash, NVS, Buspause und Neustart.
+Sie prüft Export, Import, beschädigte und unvollständige Dateien sowie Fehler und Aufräumen.
+Der Firmwarejob führt diese Prüfung nach dem SDK-Build ebenfalls aus.
+Der Browserlauf prüft Download, Dateiauswahl, Bestätigung, Fehlermeldung und Neustartanzeige.
+
+Unter NixOS kann ein bereits vorhandener aktueller Chromium-Browser verwendet werden:
+
+```sh
+PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/pfad/zu/chromium npm test
+```
+
+Diese Prüfungen ersetzen keinen Wiederherstellungsversuch auf dem tatsächlichen Board.

@@ -6,6 +6,9 @@
 bool operation_take();
 void operation_give();
 bool operation_busy();
+// Nur mit Vorgangsreservierung verwenden. Pause und Fortsetzung bestätigt der UART-Task.
+bool bus_pause();
+void bus_resume();
 bool capture_active();
 void capture_stop();
 void capture_transport_failed();

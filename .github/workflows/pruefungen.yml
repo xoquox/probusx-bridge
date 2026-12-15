@@ -68,6 +68,10 @@ jobs:
           key: platformio-6.2.0-espressif32-6.12.0-${{ runner.os }}-${{ hashFiles('firmware/platformio.ini', 'firmware/sdkconfig.defaults') }}
       - run: python -m pip install -r tools/requirements-build.txt
       - run: python -m platformio run --project-dir firmware
+      - name: Sicherung und Schema mit SDK prüfen
+        run: PROBUSX_IDF_PATH="$HOME/.platformio/packages/framework-espidf" python -m unittest discover -s firmware/tests -p 'test_backup.py' -v
+      - name: Schema-Validierung mit SDK prüfen
+        run: PROBUSX_IDF_PATH="$HOME/.platformio/packages/framework-espidf" python -m unittest discover -s firmware/tests -p 'test_schema_validation.py' -v
       - run: python firmware/tools/make_firmware.py
       - run: python firmware/tools/verify_firmware.py
       - uses: actions/upload-artifact@v4

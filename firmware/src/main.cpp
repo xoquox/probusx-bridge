@@ -1,3 +1,4 @@
+#include "backup.h"
 #include "history.h"
 #include "settings.h"
 #include "live.h"
@@ -39,12 +40,12 @@ static constexpr size_t PAYLOAD_MAX = 1024;
 static constexpr size_t RING_BYTES = 2 * 1024 * 1024;
 static constexpr size_t UART_BUFFER_BYTES = 32768;
 static constexpr unsigned EVENT_QUEUE_LEN = 1024;
-static constexpr EventBits_t RX_IDLE = 1, RX_READY = 2;
+static constexpr EventBits_t RX_IDLE = 1, RX_READY = 2, RX_PAUSED = 4, RX_RUNNING = 8;
 static RingbufHandle_t ring;
 static StaticRingbuffer_t ring_control;
 static QueueHandle_t uart_events, requests;
 static EventGroupHandle_t state;
-static std::atomic<bool> cancelled{false};
+static std::atomic<bool> cancelled{false}, pause_requested{false};
 static uint32_t configured_baud;
 static uint8_t mac[6];
 static SemaphoreHandle_t operation;
@@ -66,6 +67,16 @@ void operation_give() {
 }
 bool operation_busy() {
   return busy;
+}
+// Der UART-Task bestätigt die Pause. Kein anderer Task liest oder leert den Bus.
+bool bus_pause() {
+  xEventGroupClearBits(state, RX_RUNNING);
+  pause_requested = true;
+  return xEventGroupWaitBits(state, RX_PAUSED, pdFALSE, pdTRUE, pdMS_TO_TICKS(2000)) & RX_PAUSED;
+}
+void bus_resume() {
+  pause_requested = false;
+  xEventGroupWaitBits(state, RX_RUNNING, pdFALSE, pdTRUE, pdMS_TO_TICKS(2000));
 }
 bool capture_active() {
   return active;
@@ -200,11 +211,25 @@ static void rx_task(void *) {
   ESP_ERROR_CHECK(uart_get_baudrate(UART, &configured_baud));
   ESP_LOGI(TAG, "Empfang GPIO%d, Freigabe GPIO%d AUS, UART %" PRIu32 " 8N1", BUS_RX_GPIO,
            BUS_ENABLE_GPIO, configured_baud);
-  xEventGroupSetBits(state, RX_READY | RX_IDLE);
+  xEventGroupSetBits(state, RX_READY | RX_IDLE | RX_RUNNING);
   Request request;
   uint8_t data[PAYLOAD_MAX];
   char json[PAYLOAD_MAX];
   while (true) {
+    if (pause_requested) {
+      gpio_set_level(static_cast<gpio_num_t>(BUS_ENABLE_GPIO), 0);
+      xEventGroupSetBits(state, RX_PAUSED);
+      while (pause_requested) {
+        uart_flush_input(UART);
+        xQueueReset(uart_events);
+        vTaskDelay(pdMS_TO_TICKS(20));
+      }
+      uart_flush_input(UART);
+      xQueueReset(uart_events);
+      live_reset();
+      xEventGroupClearBits(state, RX_PAUSED);
+      xEventGroupSetBits(state, RX_RUNNING);
+    }
     if (xQueueReceive(requests, &request, 0) != pdTRUE) {
       collect_events();
       size_t available = 0;
@@ -462,6 +487,7 @@ extern "C" void app_main() {
   ESP_ERROR_CHECK(esp_read_mac(mac, ESP_MAC_WIFI_STA));
   // Einstellungen vor dem Empfangstask laden. NVS hier nicht löschen.
   ESP_ERROR_CHECK(nvs_flash_init());
+  backup_apply_pending();
   live_init();
   history_init();
   configASSERT(xTaskCreatePinnedToCore(rx_task, "probusx_rx", 8192, nullptr, 18, nullptr, 1) ==

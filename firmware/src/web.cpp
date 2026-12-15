@@ -1,3 +1,4 @@
+#include "backup.h"
 #include "history.h"
 #include "mqtt_bridge.h"
 #include "http_connections.h"
@@ -673,6 +674,7 @@ void web_wifi_start() {
   mqtt_bridge_start(server, token);
   schema_register(server, token);
   history_register(server, token);
+  backup_register(server, token);
   configASSERT(xTaskCreatePinnedToCore(wifi_manager, "wifi_manager", 12288, nullptr, 4, nullptr,
                                        0) == pdPASS);
   configASSERT(xTaskCreatePinnedToCore(download_worker, "web_download", 8192, nullptr, 5, nullptr,

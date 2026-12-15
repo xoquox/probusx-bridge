@@ -132,7 +132,11 @@ async function until(check) {
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
   let browser;
   try {
-    browser = await chromium.launch({ headless: true, args: ['--no-sandbox'] });
+    browser = await chromium.launch({
+      headless: true,
+      args: ['--no-sandbox'],
+      executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH || undefined,
+    });
     const context = await browser.newContext({ viewport: { width: 1600, height: 1200 } });
     const errors = [];
     context.on('page', (p) => p.on('pageerror', (error) => errors.push(error.message)));

@@ -1,4 +1,64 @@
-# Prüfergebnisse für Projekt 0.6.1
+# Prüfergebnisse für Projekt 0.7.0 / Firmware 3.7.0
+
+Prüfdatum: 15.12.2026.
+
+## Sicherung und Wiederherstellung
+
+Die neuen produktiven HTTP-Handler wurden mit ESP-IDF-5.5.0-cJSON und simuliertem Flash geprüft.
+Die Prüfung umfasst:
+
+- Export von WLAN, MQTT, Optionen, Verlaufseinstellungen, Schemabild und Anordnung.
+- Prüfung von Sitzungstoken, Inhaltstyp, Dateigröße und gegenseitiger Vorgangssperre.
+- Ablehnung beschädigter und verkürzter Dateien vor dem Vormerken.
+- Erkennung ungültiger Schema-Inhalte auch bei passender äußerer CRC.
+- Speicherfehler, gescheiterte Buspause und Flash-Schreibfehler.
+- Fortsetzung nach Downloadabbruch und Freigabe von Speicher, Buspause und Reservierung.
+- Übernahme erst beim Neustart und Auslassen bereits erledigter Aufträge.
+- Wiederholung nach Fehler während Schema- und NVS-Übernahme.
+- Auslesen und Vergleichen der gespeicherten Daten vor dem Löschen des Auftragsmarkers.
+
+Ein zusätzlicher nativer Test prüft Sicherungskopf, Versionen, CRC, Grenzen und Einstellwerte.
+Die Browserprüfung umfasst Download, fehlende Dateiauswahl, Rückfrage, abgewiesenen Import und Neustartanzeige.
+
+## Weitere bestandene Prüfungen
+
+| Prüfung                                         | Ergebnis                                                                                       |
+| ----------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| Firmware- und SDK-Tests                         | 31 Tests bestanden; einschließlich Sicherung und Schema-Validierung mit SDK-cJSON              |
+| PNG-Dekodierung und Werteskalierung             | 3 Tests bestanden                                                                              |
+| Repository, Dokumentationslinks und Paketfilter | 5 Tests bestanden                                                                              |
+| Native C++-Prüfprogramme                        | Alle 9 bestanden; einschließlich Sicherungsformat und 1864 verworfenen Bitfehlern              |
+| Browser                                         | Alle vier Prüfprogramme mit Playwright 1.51.0 und vorhandenem Chromium 146.0.7680.80 bestanden |
+| MQTT-Hilfen und PNG-Ausgabe                     | Prüfung mit Pillow 13.0.0 und cJSON 1.7.19 bestanden                                           |
+
+Der Standardbrowser Chromium 114 unterstützt die bereits genutzte Funktion `AbortSignal.any` nicht.
+Für die Prüfung wurde deshalb der ebenfalls installierte Chromium 146 über `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` verwendet.
+
+## Firmwareabbilder
+
+PlatformIO 6.2.0, Plattform espressif32 6.12.0 und ESP-IDF 5.5.0 verwendet.
+Die eigene NixOS-Umgebung steht in `tools/firmware-env.nix`.
+Die Werkzeuge bleiben im Projekt unter `.venv-build/` erhalten.
+
+USB- und OTA-Abbild wurden aus demselben Build erstellt und geprüft.
+Geprüft sind ESP-Abbildprüfsummen, SHA-256, Projektkennung, Version, Partitionslayout und identischer Anwendungscode.
+Die Anwendung umfasst 1.308.016 Byte und passt in beide vorhandenen OTA-Partitionen.
+Die alten Partitionsadressen und die OTA-Projektkennung sind unverändert.
+Der neue Vormerkbereich liegt außerhalb von Schema und OTA.
+
+## Grenzen
+
+Die neuen Tests verwenden Simulatoren. Ein Export oder Import auf dem echten ESP32 wurde nicht ausgeführt.
+Ein realer Stromausfall während der Übernahme wurde nicht ausgelöst.
+Private Originalaufnahmen und die vollständige Home-Assistant-Laufzeit wurden nicht erneut geprüft.
+Der RAM-Verlauf ist nicht Teil einer Sicherung.
+Auf einem anderen Board bleiben die MQTT-Gerätekennungen von dessen MAC-Adresse abhängig.
+
+## Früherer Prüfbericht
+
+Die folgenden Angaben betreffen den früheren Stand 0.6.1 / Firmware 3.6.1.
+
+### Prüfergebnisse für Projekt 0.6.1
 
 Prüfdatum: 14.11.2026. Ausgangsstand: Projekt 0.6.0 / Firmware 3.6.0.
 
@@ -53,16 +113,16 @@ Prüfdatum: 14.11.2026. Firmware 3.6.0. Ausgangsstand: Projekt 0.5.2 und Firmwar
 
 ## Ergebnis
 
-| Prüfung | Ergebnis |
-| --- | --- |
-| Firmware-Basis | 29 Tests; der zunächst übersprungene SDK-Test separat mit ESP-IDF ausgeführt und bestanden |
-| Codec | 3 Tests bestanden |
-| Projekt und Paketwerkzeuge | 5 Tests bestanden |
-| Native C++-Prüfungen | Verlauf, Neustart, Schema, Protokoll, CRC, Optionen und FlexBox bestanden |
-| Browser | Bedienfeld, gesamte Firmwareoberfläche, Schema und neue Verlaufsseite bestanden |
-| MQTT | Produktive C++-Discovery-/PNG-Hilfen und JSON-Prüfung bestanden |
-| ESP32-S3 | Build mit ESP-IDF 5.5.0 und PlatformIO 6.2.0 bestanden |
-| USB und OTA | Prüfsummen, Version, Projektkennung, Partitionen und gleiche Anwendung bestanden |
+| Prüfung                    | Ergebnis                                                                                   |
+| -------------------------- | ------------------------------------------------------------------------------------------ |
+| Firmware-Basis             | 29 Tests; der zunächst übersprungene SDK-Test separat mit ESP-IDF ausgeführt und bestanden |
+| Codec                      | 3 Tests bestanden                                                                          |
+| Projekt und Paketwerkzeuge | 5 Tests bestanden                                                                          |
+| Native C++-Prüfungen       | Verlauf, Neustart, Schema, Protokoll, CRC, Optionen und FlexBox bestanden                  |
+| Browser                    | Bedienfeld, gesamte Firmwareoberfläche, Schema und neue Verlaufsseite bestanden            |
+| MQTT                       | Produktive C++-Discovery-/PNG-Hilfen und JSON-Prüfung bestanden                            |
+| ESP32-S3                   | Build mit ESP-IDF 5.5.0 und PlatformIO 6.2.0 bestanden                                     |
+| USB und OTA                | Prüfsummen, Version, Projektkennung, Partitionen und gleiche Anwendung bestanden           |
 
 Die Verlaufsprüfung nutzt die tatsächliche Speicherklasse und erzeugt damit die binären
 Antworten für Chromium. Geprüft sind getrennte Tabellen, 14 Temperatur- und 15 Ausgangskanäle,
@@ -111,16 +171,16 @@ Der Parser nimmt alle 1320 Telegramme mit bekannter CRC an. Es gibt keinen CRC-F
 Die 240 Displaytelegramme haben weiterhin keine bestätigte Bus-CRC.
 Die Aufnahme ist privat und wird nicht in das Quellpaket übernommen.
 
-| Prüfung | Ergebnis |
-| --- | --- |
-| Hauptdaten `36:61` | 120 gültige Telegramme |
-| F1-Temperaturdaten `40:F0` | 240 gültige Telegramme |
-| F1-Kurzstatus `36:70` | 240 gültige Telegramme |
-| Bisher gelesene F0-Ausgangswörter | In allen 240 Fällen null |
-| Neue Hauptdaten-Ausgangswörter 114..121 | Stimmen in allen 120 Fällen mit dem vorherigen Kurzstatus überein |
-| F1R3 | In allen 120 Haupttelegrammen 100 %; passt zum beigefügten Reglerbild |
-| F1R1 | Vier kurze aktive Hauptdatenstände; acht aktive Kurzstatusstände |
-| Blockgrößen 1, 7 und 1024 Byte | Gleiche Ergebnisse ohne Parser-Verwerfung |
+| Prüfung                                 | Ergebnis                                                              |
+| --------------------------------------- | --------------------------------------------------------------------- |
+| Hauptdaten `36:61`                      | 120 gültige Telegramme                                                |
+| F1-Temperaturdaten `40:F0`              | 240 gültige Telegramme                                                |
+| F1-Kurzstatus `36:70`                   | 240 gültige Telegramme                                                |
+| Bisher gelesene F0-Ausgangswörter       | In allen 240 Fällen null                                              |
+| Neue Hauptdaten-Ausgangswörter 114..121 | Stimmen in allen 120 Fällen mit dem vorherigen Kurzstatus überein     |
+| F1R3                                    | In allen 120 Haupttelegrammen 100 %; passt zum beigefügten Reglerbild |
+| F1R1                                    | Vier kurze aktive Hauptdatenstände; acht aktive Kurzstatusstände      |
+| Blockgrößen 1, 7 und 1024 Byte          | Gleiche Ergebnisse ohne Parser-Verwerfung                             |
 
 F1R2 und F1HE wurden nur mit Nullwerten beobachtet. Ihre aktive Zuordnung bleibt vorläufig.
 F1R3 wurde in dieser Aufnahme nicht ausgeschaltet. Die neue Zuordnung stützt sich auf den aktiven
@@ -193,7 +253,6 @@ Partitionstabelle, identische Anwendung und OTA-Startdaten.
 Fünf Projektprüfungen einschließlich Dokumentationslinks sind bestanden.
 Die Partitionstabelle sowie Bus-, MQTT-, HTTP-API-, OTA- und Speichercode sind
 bytegleich zur Ausgangsversion. Ein reales Waveshare wurde nicht geflasht.
-
 
 ---
 

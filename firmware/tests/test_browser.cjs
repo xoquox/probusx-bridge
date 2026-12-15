@@ -63,6 +63,9 @@ let settings = {
 let imageRequests = 0,
   automaticCount = 0,
   restartCount = 0;
+const backupBytes = Buffer.from('Synthetische Sicherungsdaten für den Oberflächentest');
+let backupRejected = false,
+  backupRestores = 0;
 let lastMqtt,
   mqttPassword = '',
   rejectMqtt = false;
@@ -124,6 +127,26 @@ const server = http.createServer(async (req, res) => {
     return res.end(fs.readFileSync(path.resolve(root, '../tests/display.raw')));
   }
 
+  if (req.method === 'POST' && url.pathname.startsWith('/api/backup/')) {
+    assert.equal(req.headers['x-csrf-token'], state.token);
+    if (state.capture.busy) return json({ error: 'Vorgang läuft' }, 409);
+    if (url.pathname === '/api/backup/export') {
+      res.writeHead(200, { 'Content-Type': 'application/octet-stream' });
+      return res.end(backupBytes);
+    }
+    const chunks = [];
+    for await (const part of req) chunks.push(part);
+    assert.equal(req.headers['content-type'], 'application/octet-stream');
+    assert.deepEqual(Buffer.concat(chunks), backupBytes);
+    if (backupRejected) return json({ error: 'Sicherung beschädigt' }, 400);
+    backupRestores++;
+    state.capture.busy = true;
+    setTimeout(() => {
+      state.token = 'restored-token';
+      state.capture.busy = false;
+    }, 1200);
+    return json({ accepted: true, restart: true }, 202);
+  }
   if (req.method === 'POST' && url.pathname === '/api/update') {
     const chunks = [];
     for await (const part of req) chunks.push(part);
@@ -308,14 +331,21 @@ const server = http.createServer(async (req, res) => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'probusx-ui-'));
   let browser;
   try {
-    browser = await chromium.launch({ headless: true, args: ['--no-sandbox'] });
+    browser = await chromium.launch({
+      headless: true,
+      args: ['--no-sandbox'],
+      executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH || undefined,
+    });
     const context = await browser.newContext({
       acceptDownloads: true,
       viewport: { width: 1100, height: 950 },
     });
     const page = await context.newPage();
     const errors = [];
-    page.on('pageerror', (e) => errors.push(e.message));
+    page.on('pageerror', (e) => {
+      errors.push(e.message);
+      console.error('Browserfehler:', e.message);
+    });
     context.on('page', (p) => p.on('pageerror', (e) => errors.push(e.message)));
     await page.goto('http://127.0.0.1:' + server.address().port);
     await waitFor(async () => !(await page.locator('#start').isDisabled()));
@@ -385,6 +415,35 @@ const server = http.createServer(async (req, res) => {
     assert.equal(settings.output_ms, 3000);
     await page.reload();
     await waitFor(async () => (await page.inputValue('#display-ms')) === '500');
+    await waitFor(async () => !(await page.locator('#backup-fields').isDisabled()));
+    const backupDownload = page.waitForEvent('download');
+    await page.click('#backup-download');
+    const savedBackup = await backupDownload;
+    const backupPath = path.join(tmp, 'settings.pbxbackup');
+    await savedBackup.saveAs(backupPath);
+    assert.deepEqual(fs.readFileSync(backupPath), backupBytes);
+    await waitFor(async () => !(await page.locator('#backup-fields').isDisabled()));
+    await page.click('#backup-restore');
+    assert.match(await page.locator('#backup-message').innerText(), /auswählen/);
+    await page.setInputFiles('#backup-file', backupPath);
+    page.once('dialog', (dialog) => dialog.dismiss());
+    await page.click('#backup-restore');
+    assert.equal(backupRestores, 0);
+    backupRejected = true;
+    page.once('dialog', (dialog) => dialog.accept());
+    await page.click('#backup-restore');
+    await waitFor(async () =>
+      (await page.locator('#backup-message').innerText()).includes('beschädigt'),
+    );
+    assert.equal(backupRestores, 0);
+    backupRejected = false;
+    page.once('dialog', (dialog) => dialog.accept());
+    await page.click('#backup-restore');
+    await waitFor(async () => backupRestores === 1);
+    await waitFor(async () =>
+      (await page.locator('#restart-message').innerText()).includes('Neustart abgeschlossen'),
+    );
+    assert.equal(await page.inputValue('#backup-file'), '');
     await page.click('#scan');
     await waitFor(async () => (await page.locator('#networks option').count()) === 45);
     assert((await page.locator('#wifi-scan-count').innerText()).includes('44'));
@@ -667,7 +726,7 @@ const server = http.createServer(async (req, res) => {
     assert.equal(await finalPage.locator('#start').isDisabled(), true);
     assert.deepEqual(errors, []);
     console.log(
-      'Bestanden: MQTT-Einrichtung, TLS-Wahl, Passworterhaltung und -löschung, Neuladen, Fehlerfall und Vorgangssperre; Neustart mit Rückfrage, Sperren und Wiederverbindung; einstündige Bedienpause auf allen drei Seiten und Fortsetzen; 44 einzelne Zugangspunkte, gleiche SSIDs, BSSID-Wahl und Speicherung, Neuladen, Zielausfall, automatische Wahl und aktuelle Signalstärke. Außerdem IP-Wechsel, PBXS-Download, Aufnahmesperre, HTTP-Fehler, Display, Diagnose, Optionen und Tasten. OTA-Fehlerwege und Startbestätigung bestanden.',
+      'Bestanden: Sicherungsdownload, Dateiauswahl, Rückfrage, abgewiesener Import und Neustart nach Wiederherstellung; MQTT-Einrichtung, TLS-Wahl, Passworterhaltung und -löschung, Neuladen, Fehlerfall und Vorgangssperre; Neustart mit Rückfrage, Sperren und Wiederverbindung; einstündige Bedienpause auf allen drei Seiten und Fortsetzen; 44 einzelne Zugangspunkte, gleiche SSIDs, BSSID-Wahl und Speicherung, Neuladen, Zielausfall, automatische Wahl und aktuelle Signalstärke. Außerdem IP-Wechsel, PBXS-Download, Aufnahmesperre, HTTP-Fehler, Display, Diagnose, Optionen und Tasten. OTA-Fehlerwege und Startbestätigung bestanden.',
     );
   } finally {
     if (browser) await browser.close();

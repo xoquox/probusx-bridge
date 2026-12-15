@@ -10,23 +10,23 @@ Die Bridge verwendet Port 80 und HTTP ohne TLS.
 Die Antworten verwenden `Cache-Control: no-store`.
 Die Zustandsdaten enthalten das Datenschema `1`.
 
-| Methode | Pfad | Aufgabe |
-| --- | --- | --- |
-| GET | `/api/status` | WLAN, Aufnahmestatus, OTA-Status und Sitzungstoken lesen |
-| GET | `/api/live` | Messwerte, Frische, Optionen und Modulplätze lesen |
-| GET | `/api/display` | Genau 5120 Pixelbytes lesen |
-| GET | `/api/diagnostics` | Kommunikationsdiagnose lesen |
-| GET | `/api/health` | Lokale Startprüfung beantworten |
-| POST | `/api/key` | Einen Tastenvorgang vormerken |
-| POST | `/api/transmit` | Tastensenden freigeben oder sperren |
-| POST | `/api/settings` | Alle fünf Anzeige- und Freigabeeinstellungen speichern |
-| POST | `/api/mqtt` | Broker und MQTT-Zugangsdaten dauerhaft speichern |
-| POST | `/api/wifi` | WLAN-Zugangsdaten speichern |
-| POST | `/api/scan` | WLAN-Suche starten |
-| POST | `/api/forget` | Gespeichertes WLAN vergessen |
-| POST | `/api/stop` | Rohaufnahme beenden |
-| POST | `/capture` | Rohaufnahme beginnen und PBXS-Datei herunterladen |
-| POST | `/api/update` | OTA-Anwendungsdatei übertragen |
+| Methode | Pfad               | Aufgabe                                                  |
+| ------- | ------------------ | -------------------------------------------------------- |
+| GET     | `/api/status`      | WLAN, Aufnahmestatus, OTA-Status und Sitzungstoken lesen |
+| GET     | `/api/live`        | Messwerte, Frische, Optionen und Modulplätze lesen       |
+| GET     | `/api/display`     | Genau 5120 Pixelbytes lesen                              |
+| GET     | `/api/diagnostics` | Kommunikationsdiagnose lesen                             |
+| GET     | `/api/health`      | Lokale Startprüfung beantworten                          |
+| POST    | `/api/key`         | Einen Tastenvorgang vormerken                            |
+| POST    | `/api/transmit`    | Tastensenden freigeben oder sperren                      |
+| POST    | `/api/settings`    | Alle fünf Anzeige- und Freigabeeinstellungen speichern   |
+| POST    | `/api/mqtt`        | Broker und MQTT-Zugangsdaten dauerhaft speichern         |
+| POST    | `/api/wifi`        | WLAN-Zugangsdaten speichern                              |
+| POST    | `/api/scan`        | WLAN-Suche starten                                       |
+| POST    | `/api/forget`      | Gespeichertes WLAN vergessen                             |
+| POST    | `/api/stop`        | Rohaufnahme beenden                                      |
+| POST    | `/capture`         | Rohaufnahme beginnen und PBXS-Datei herunterladen        |
+| POST    | `/api/update`      | OTA-Anwendungsdatei übertragen                           |
 
 Ändernde Formularaufrufe benötigen den aktuellen Sitzungstoken im Feld `token`.
 Der Inhaltstyp lautet `application/x-www-form-urlencoded`.
@@ -48,17 +48,17 @@ Er ist kein Benutzerpasswort und ersetzt keine Netzwerkzugriffskontrolle.
 
 `GET /api/status` ergänzt das Objekt `wifi` um diese Felder:
 
-| Feld | Inhalt |
-| --- | --- |
-| `ap_mode` | `auto` oder `fixed`; gespeicherte Wahl |
-| `selected_bssid` | Gespeichertes Ziel; bei automatischer Wahl leer |
-| `connected_bssid` | BSSID der aktuellen Verbindung; sonst leer |
-| `connected_channel` | Aktueller Kanal; ohne Verbindungsdaten `null` |
-| `connected_rssi` | Aktuelle Signalstärke in dBm; sonst `null` |
-| `networks[].bssid` | BSSID dieses Suchtreffers |
-| `networks[].channel` | Kanal dieses Suchtreffers |
-| `networks[].ssid` | WLAN-Name; bei verborgenem Namen leer |
-| `networks[].rssi` | Signalstärke dieses Suchtreffers in dBm |
+| Feld                 | Inhalt                                          |
+| -------------------- | ----------------------------------------------- |
+| `ap_mode`            | `auto` oder `fixed`; gespeicherte Wahl          |
+| `selected_bssid`     | Gespeichertes Ziel; bei automatischer Wahl leer |
+| `connected_bssid`    | BSSID der aktuellen Verbindung; sonst leer      |
+| `connected_channel`  | Aktueller Kanal; ohne Verbindungsdaten `null`   |
+| `connected_rssi`     | Aktuelle Signalstärke in dBm; sonst `null`      |
+| `networks[].bssid`   | BSSID dieses Suchtreffers                       |
+| `networks[].channel` | Kanal dieses Suchtreffers                       |
+| `networks[].ssid`    | WLAN-Name; bei verborgenem Namen leer           |
+| `networks[].rssi`    | Signalstärke dieses Suchtreffers in dBm         |
 
 Die Suchliste wird nicht nach SSID zusammengefasst und nicht auf 32 Einträge gekürzt.
 Bei Speichermangel meldet die Bridge einen Fehler statt einer unvollständigen Liste.
@@ -75,23 +75,23 @@ Das API-Schema der HA-Messwerte bleibt bei `1`.
 
 `GET /api/live` liefert unter anderem:
 
-| Feld | Inhalt |
-| --- | --- |
-| `schema` | Datenschemaversion, aktuell `1` |
-| `device_id` | MAC-basierte Kennung dieser Bridge |
-| `version` | Firmwareversion |
-| `temperatures_raw` | 14 vorzeichenbehaftete Rohwerte |
-| `outputs_raw` | 15 vorzeichenbehaftete Rohwerte |
-| `main_age_ms` | Alter der Hauptwerte in ms |
-| `ext_age_ms` | Alter der F1-Werte in ms |
-| `display_age_ms` | Alter des vollständigen Bildes in ms |
-| `poll_age_ms` | Alter der passenden Reglerabfrage in ms |
-| `tx_enabled` | Aktuelle Sendefreigabe |
-| `key_pending` | Tastenvorgang läuft oder wartet |
-| `busy` | Ein reservierter Vorgang läuft |
-| `settings` | Gespeicherte Intervalle und Freigaben |
-| `extensions` | Plätze F1 bis F3 mit Zuordnungsstatus |
-| `diagnostics` | Gekürzte Kommunikationsdiagnose |
+| Feld               | Inhalt                                  |
+| ------------------ | --------------------------------------- |
+| `schema`           | Datenschemaversion, aktuell `1`         |
+| `device_id`        | MAC-basierte Kennung dieser Bridge      |
+| `version`          | Firmwareversion                         |
+| `temperatures_raw` | 14 vorzeichenbehaftete Rohwerte         |
+| `outputs_raw`      | 15 vorzeichenbehaftete Rohwerte         |
+| `main_age_ms`      | Alter der Hauptwerte in ms              |
+| `ext_age_ms`       | Alter der F1-Werte in ms                |
+| `display_age_ms`   | Alter des vollständigen Bildes in ms    |
+| `poll_age_ms`      | Alter der passenden Reglerabfrage in ms |
+| `tx_enabled`       | Aktuelle Sendefreigabe                  |
+| `key_pending`      | Tastenvorgang läuft oder wartet         |
+| `busy`             | Ein reservierter Vorgang läuft          |
+| `settings`         | Gespeicherte Intervalle und Freigaben   |
+| `extensions`       | Plätze F1 bis F3 mit Zuordnungsstatus   |
+| `diagnostics`      | Gekürzte Kommunikationsdiagnose         |
 
 Ein Datenalter von `-1` bedeutet: Noch kein gültiger Datensatz vorhanden.
 Die Frischegrenze für HA beträgt drei Sekunden.
@@ -147,27 +147,27 @@ PBXS ist die Transporthülle der Aufnahme.
 PBXS gehört nicht zum ProBusX-Busprotokoll.
 Alle mehrbyteigen Kopffelder verwenden Little Endian.
 
-| Byteoffset | Länge | Feld |
-| --- | --- | --- |
-| 0 | 4 | ASCII-Kennung `PBXS` |
-| 4 | 1 | Formatversion `2` |
-| 5 | 1 | Datensatztyp |
-| 6 | 2 | Flags, aktuell `0` |
-| 8 | 4 | Fortlaufende Sequenznummer |
-| 12 | 8 | ESP-Zeit in µs seit Start |
-| 20 | 8 | Absoluter Offset der gelesenen UART-Bytes |
-| 28 | 4 | Nutzdatenlänge, höchstens 1024 Byte |
-| 32 | 4 | IEEE-CRC32 über Kopfbytes 0 bis 31 und Nutzdaten |
-| 36 | variabel | Nutzdaten |
+| Byteoffset | Länge    | Feld                                             |
+| ---------- | -------- | ------------------------------------------------ |
+| 0          | 4        | ASCII-Kennung `PBXS`                             |
+| 4          | 1        | Formatversion `2`                                |
+| 5          | 1        | Datensatztyp                                     |
+| 6          | 2        | Flags, aktuell `0`                               |
+| 8          | 4        | Fortlaufende Sequenznummer                       |
+| 12         | 8        | ESP-Zeit in µs seit Start                        |
+| 20         | 8        | Absoluter Offset der gelesenen UART-Bytes        |
+| 28         | 4        | Nutzdatenlänge, höchstens 1024 Byte              |
+| 32         | 4        | IEEE-CRC32 über Kopfbytes 0 bis 31 und Nutzdaten |
+| 36         | variabel | Nutzdaten                                        |
 
 Datensatztypen:
 
-| Typ | Technischer Name | Inhalt |
-| --- | --- | --- |
-| 1 | `HELLO` | JSON mit Sitzung und UART-Einstellungen |
-| 2 | `DATA` | Unveränderte UART-Bytes |
-| 3 | `STATUS` | JSON mit Aufnahmezählern |
-| 4 | `END` | JSON mit abschließenden Aufnahmezählern |
+| Typ | Technischer Name | Inhalt                                  |
+| --- | ---------------- | --------------------------------------- |
+| 1   | `HELLO`          | JSON mit Sitzung und UART-Einstellungen |
+| 2   | `DATA`           | Unveränderte UART-Bytes                 |
+| 3   | `STATUS`         | JSON mit Aufnahmezählern                |
+| 4   | `END`            | JSON mit abschließenden Aufnahmezählern |
 
 Der Zeitstempel entsteht nach einem UART-Lesevorgang.
 Er ist kein genauer Bit- oder Bytezeitstempel.
@@ -204,13 +204,13 @@ Gespeicherte WLAN- und Laufzeiteinstellungen bleiben erhalten.
 
 ## Heizungsschema ab Firmware 3.4.0
 
-| Methode und Pfad | Aufgabe |
-| --- | --- |
-| GET `/schema` | Schema-Seite öffnen |
-| GET `/api/schema` | Speicherstatus, Revisionen, Bildmaße und Anordnung lesen |
-| POST `/api/schema` | Anordnung mit erwarteter Revision speichern |
-| GET `/api/schema/image` | Gespeichertes PNG oder JPEG lesen |
-| POST `/api/schema/image` | Normalisiertes PNG oder JPEG speichern |
+| Methode und Pfad         | Aufgabe                                                  |
+| ------------------------ | -------------------------------------------------------- |
+| GET `/schema`            | Schema-Seite öffnen                                      |
+| GET `/api/schema`        | Speicherstatus, Revisionen, Bildmaße und Anordnung lesen |
+| POST `/api/schema`       | Anordnung mit erwarteter Revision speichern              |
+| GET `/api/schema/image`  | Gespeichertes PNG oder JPEG lesen                        |
+| POST `/api/schema/image` | Normalisiertes PNG oder JPEG speichern                   |
 
 Schreibende Aufrufe benötigen `X-CSRF-Token` aus `/api/status`. Der Layout-Upload
 verwendet `Content-Type: application/json`, der Bild-Upload `application/octet-stream`.
@@ -228,11 +228,11 @@ HTTP 403 bezeichnet ein falsches Token. Ungültige Größe ergibt 413, falscher 
 
 ## Logo und Favicon ab Firmware 3.4.1
 
-| Pfad | Inhalt |
-| --- | --- |
-| GET `/logo.png` | PX-Seitenlogo, PNG mit 192 × 192 Pixeln |
-| GET `/favicon.png` | Favicon, PNG mit 32 × 32 Pixeln |
-| GET `/favicon.ico` | ICO mit 16, 32, 48 und 64 Pixeln |
+| Pfad               | Inhalt                                  |
+| ------------------ | --------------------------------------- |
+| GET `/logo.png`    | PX-Seitenlogo, PNG mit 192 × 192 Pixeln |
+| GET `/favicon.png` | Favicon, PNG mit 32 × 32 Pixeln         |
+| GET `/favicon.ico` | ICO mit 16, 32, 48 und 64 Pixeln        |
 
 Die Binärdateien werden mit ihrer tatsächlichen Länge direkt aus der Firmware geliefert.
 Sie verwenden `Cache-Control: no-store` und `X-Content-Type-Options: nosniff`.
@@ -250,12 +250,12 @@ Die Antwort bestätigt den angenommenen Auftrag. Der Hintergrundtask meldet das 
 
 ## Lokaler Verlauf ab Firmware 3.6.0
 
-| Methode | Pfad | Zweck |
-| --- | --- | --- |
-| GET | `/history` | Verlaufsseite |
-| GET | `/api/history/status` | Objekt `history` mit Kapazität, Belegung, Grenzen und Einstellungen |
-| GET | `/api/history/data?from=0&to=10000&limit=768` | Binäre Min/Max-Zeitkörbe |
-| POST | `/api/history/settings` | `token`, `enabled`, `interval_s`, `flex1`, `flex2=0`, `flex3=0` |
+| Methode | Pfad                                          | Zweck                                                               |
+| ------- | --------------------------------------------- | ------------------------------------------------------------------- |
+| GET     | `/history`                                    | Verlaufsseite                                                       |
+| GET     | `/api/history/status`                         | Objekt `history` mit Kapazität, Belegung, Grenzen und Einstellungen |
+| GET     | `/api/history/data?from=0&to=10000&limit=768` | Binäre Min/Max-Zeitkörbe                                            |
+| POST    | `/api/history/settings`                       | `token`, `enabled`, `interval_s`, `flex1`, `flex2=0`, `flex3=0`     |
 
 `from` und `to` sind Millisekunden seit dem aktuellen Gerätestart. `from < to` ist erforderlich.
 `to` darf höchstens 60 Sekunden nach der aktuellen Gerätezeit liegen. `limit`: 16 bis 1024.
@@ -285,3 +285,18 @@ Messzeiten bestimmen ihre Position auf der Zeitachse. Der Browser unterstützt b
 Der Datenhandler startet einen eigenen Leseauftrag und kehrt sofort zurück.
 Ein gleichzeitiger zweiter Leseauftrag erhält HTTP 429. Bei Speichermangel oder belegter
 Verlaufssperre antwortet der Hintergrundauftrag mit HTTP 503.
+
+## Sicherung ab Firmware 3.7.0
+
+| Methode | Pfad                  | Inhalt                                                    |
+| ------- | --------------------- | --------------------------------------------------------- |
+| POST    | `/api/backup/export`  | Sicherungsdatei herunterladen; kein Anfragekörper         |
+| POST    | `/api/backup/restore` | Sicherungsdatei als `application/octet-stream` übertragen |
+
+Beide Aufrufe benötigen `X-CSRF-Token` mit dem aktuellen Sitzungstoken.
+Der Export enthält Zugangsdaten. Die Antwort verwendet `Cache-Control: no-store`.
+Der Import erhält nach erfolgreicher Prüfung HTTP 202 mit `accepted` und `restart`.
+HTTP 202 bestätigt die Vormerkung. Die Übernahme folgt beim Neustart.
+Während Aufnahme, WLAN-Aktion, Update oder anderer reservierter Vorgänge gilt HTTP 409.
+Die Dateigröße muss genau zum Format passen. Andere Größen erhalten HTTP 413.
+Die Einzelheiten stehen unter [Sicherung](Sicherung.md).

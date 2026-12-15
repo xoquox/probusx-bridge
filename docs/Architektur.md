@@ -2,18 +2,18 @@
 
 ## Verzeichnisse
 
-| Pfad | Aufgabe |
-| --- | --- |
-| `firmware/src/` | ESP-IDF-Anwendung und Weboberfläche |
-| `firmware/tools/` | Webdateien einbetten und Firmwareabbilder erstellen |
-| `firmware/capture.py` | PBXS-Dateien aufnehmen und auswerten |
-| `firmware/tests/` | Aufnahme-, WLAN-, Web- und OTA-Tests |
-| `home_assistant/custom_components/probusx/` | Optionale HTTP-Integration für HA ohne MQTT |
-| `home_assistant/www/probusx/` | Dashboard-Karte |
-| `tests/` | Protokoll-, Bild-, HA- und Browserprüfungen |
-| `tools/` | Gemeinsame Prüf- und Paketprogramme |
-| `docs/` | Deutsche Dokumentation |
-| `.github/workflows/` | Automatische Prüfungen auf GitHub |
+| Pfad                                        | Aufgabe                                             |
+| ------------------------------------------- | --------------------------------------------------- |
+| `firmware/src/`                             | ESP-IDF-Anwendung und Weboberfläche                 |
+| `firmware/tools/`                           | Webdateien einbetten und Firmwareabbilder erstellen |
+| `firmware/capture.py`                       | PBXS-Dateien aufnehmen und auswerten                |
+| `firmware/tests/`                           | Aufnahme-, WLAN-, Web- und OTA-Tests                |
+| `home_assistant/custom_components/probusx/` | Optionale HTTP-Integration für HA ohne MQTT         |
+| `home_assistant/www/probusx/`               | Dashboard-Karte                                     |
+| `tests/`                                    | Protokoll-, Bild-, HA- und Browserprüfungen         |
+| `tools/`                                    | Gemeinsame Prüf- und Paketprogramme                 |
+| `docs/`                                     | Deutsche Dokumentation                              |
+| `.github/workflows/`                        | Automatische Prüfungen auf GitHub                   |
 
 ## Datenfluss
 
@@ -115,3 +115,22 @@ Die Speicherkarte steht unter [Heizungsschema](Heizungsschema.md).
 ## Lokaler Verlauf
 
 Ab Firmware 3.6.0: Siehe [Verlauf](Verlauf.md) für Bedienung, Speicheraufteilung und Grenzen.
+
+## Sicherung
+
+`backup.cpp` reserviert Export und Import über den gemeinsamen Vorgangsschutz.
+Der UART-Task bestätigt eine Pause. Er verwirft eingehende Bytes und sendet keine Antworten.
+Nach Export oder abgewiesenem Import wird der Parser zurückgesetzt und der Empfang fortgesetzt.
+
+Die asynchrone HTTP-Anfrage läuft in einem eigenen Task.
+Einzelne Sendeaufrufe und die gesamte Übertragung sind zeitlich begrenzt.
+Sitzung, Antwortpuffer und Vorgangsreservierung werden nach Fehler und Abbruch freigegeben.
+Ein erfolgreicher Import hält die Reservierung bis zum Neustart.
+
+Der neue externe Flash-Bereich `0x840000` bis `0xA60000` enthält ausschließlich eine vorgemerkte Wiederherstellung.
+Der Kopf wird zuletzt geschrieben und gibt den vollständig geprüften Auftrag frei.
+Beim Start prüft `backup_apply_pending()` den Auftrag erneut.
+Schema und Anwendungs-NVS werden vor `live_init()` übernommen.
+Der Marker bleibt bis zum Abschluss erhalten. Die Übernahme ist wiederholbar.
+Das laufende System sieht dadurch keine teilweise übernommenen Einstellungen.
+Die Bedienung und Grenzen stehen unter [Sicherung](Sicherung.md).

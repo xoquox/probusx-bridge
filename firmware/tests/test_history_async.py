@@ -70,10 +70,10 @@ inline int httpd_resp_set_type(httpd_req_t*,const char*){return 0;}
 inline int httpd_resp_set_hdr(httpd_req_t*,const char*,const char*){return 0;}
 inline int httpd_resp_sendstr(httpd_req_t*,const char*){return 0;}
 inline int httpd_resp_send_chunk(httpd_req_t*,const char*,size_t){assert(held==0);++sends;if(send_override&&send_override(nullptr,7,"x",1,0)<0)return -1;return send_fail?-1:0;}
-inline int httpd_req_get_hdr_value_str(httpd_req_t*,const char*,char*,size_t){return -1;}
+inline int httpd_req_get_hdr_value_str(httpd_req_t*,const char*key,char*out,size_t n){if(std::string(key)=="Content-Type"){snprintf(out,n,"application/x-www-form-urlencoded");return 0;}return -1;}
 inline int httpd_req_recv(httpd_req_t*,char*,size_t){return -1;}
-inline int httpd_req_get_url_query_str(httpd_req_t*r,char*out,size_t n){strncpy(out,r->uri,n);return 0;}
-inline int httpd_query_key_value(const char*q,const char*k,char*out,size_t n){std::string s=q,key=std::string(k)+"=";auto a=s.find(key);if(a==std::string::npos)return -1;auto end=s.find('&',a);auto v=s.substr(a+key.size(),end==std::string::npos?end:end-a-key.size());strncpy(out,v.c_str(),n);return 0;}
+inline int httpd_req_get_url_query_str(httpd_req_t*r,char*out,size_t n){snprintf(out,n,"%s",r->uri);return 0;}
+inline int httpd_query_key_value(const char*q,const char*k,char*out,size_t n){std::string s=q,key=std::string(k)+"=";auto a=s.find(key);if(a==std::string::npos)return -1;auto end=s.find('&',a);auto v=s.substr(a+key.size(),end==std::string::npos?end:end-a-key.size());snprintf(out,n,"%s",v.c_str());return 0;}
 inline int httpd_register_uri_handler(httpd_handle_t,const httpd_uri_t*u){handlers[u->uri]=u->handler;return 0;}
 inline int httpd_req_async_handler_begin(httpd_req_t*r,httpd_req_t**out){*out=new httpd_req_t(*r);return 0;}
 inline int httpd_req_async_handler_complete(httpd_req_t*r){++completed;delete r;return 0;}

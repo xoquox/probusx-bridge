@@ -1,5 +1,16 @@
 # Änderungen
 
+## 0.7.0 / Firmware 3.7.0
+
+- Einstellungen und Heizungsschema als eine Datei in der Weboberfläche sichern.
+- WLAN- und MQTT-Zugangsdaten, Optionen und Verlaufseinstellungen gemeinsam wiederherstellen.
+- Buskommunikation während der Übertragung pausieren und Vorgänge gegeneinander sperren.
+- Dateien vor der Übernahme auf Größe, Version, CRC und gültige Inhalte prüfen.
+- Geprüfte Wiederherstellungen im Flash vormerken und beim Neustart übernehmen.
+- Unterbrochene Übernahmen beim nächsten Start wiederholen.
+- Sicherungen mit Zugangsdaten aus Git und Veröffentlichungspaketen ausschließen.
+- Eigene lokale Buildumgebung für NixOS ergänzen. Werkzeuge bleiben im Projekt.
+
 ## 0.6.1 / Firmware 3.6.1
 
 - Verlaufsdaten im Hintergrund übertragen. Der zentrale HTTP-Task bleibt für andere Seiten frei.
@@ -8,7 +19,6 @@
 - Asynchrone Verlaufssitzungen ausdrücklich vor der Leerlaufbereinigung schützen.
 - Neue Prüfungen führen die tatsächlichen HTTP-Handler und die Übertragungslogik aus.
 - Diagnose um Abrufstatus, Antwortgröße und größten freien PSRAM-Block ergänzen.
-
 
 ## 0.6.0 / Firmware 3.6.0
 
@@ -20,7 +30,6 @@
 - Ungültige Werte und verlorene Verlaufseinträge erscheinen als Messlücken.
 - Keine dauerhafte Speicherung des Verlaufs über einen Neustart.
 
-
 ## 0.5.2 / Firmware 3.5.2
 
 - F1-Ausgänge aus dem Haupttelegramm bei Byte 114 bis 121 lesen.
@@ -29,7 +38,6 @@
 - F1-Frische aus Temperatur- und Ausgangsquelle gemeinsam bestimmen; Einzelalter über API ausgeben.
 - Rohaufnahme bleibt ohne Tastensenden. Die bisherige Aufnahmesperre ist dokumentiert.
 
-
 ## 0.5.1 / Firmware 3.5.1
 
 - Logo, Verbindungsstatus, Navigation und Firmwarestatus in einem linken Block zusammengefasst.
@@ -37,7 +45,6 @@
 - Überflüssige Kopfzeile und zwei normale Schema-Hinweise entfernt.
 - Schema-Bild an die verfügbare Bildschirmhöhe angepasst. Bild und Marker behalten dieselben relativen Koordinaten.
 - Desktopansicht, Bearbeitung, Tasten, WLAN, MQTT und OTA im Browser geprüft.
-
 
 ## 0.5.0 / Firmware 3.5.0
 
@@ -48,7 +55,6 @@
 - MQTT-Wiederverbindung, Ausfallmeldung und getrennte Frischezustände.
 - TLS mit öffentlichen Zertifikatsketten als Option.
 - Bisherige HTTP-Integration als Altbestand erhalten; Wechsel dokumentiert.
-
 
 ## 0.4.1 – Firmware 3.4.1
 

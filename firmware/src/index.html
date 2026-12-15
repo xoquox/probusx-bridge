@@ -592,6 +592,24 @@
               Startprüfung etwa 20 Sekunden.
             </p>
           </section>
+          <section aria-labelledby="backup-title">
+            <h2 id="backup-title">Sicherung und Wiederherstellung</h2>
+            <p>WLAN, MQTT, Optionen und Heizungsschema gemeinsam sichern oder wiederherstellen.</p>
+            <p class="hint">
+              Die Datei enthält Passwörter im Klartext. Sicher aufbewahren und nicht
+              veröffentlichen. Der RAM-Verlauf und die Gerätekennung sind nicht enthalten.
+            </p>
+            <fieldset id="backup-fields" disabled>
+              <button id="backup-download" type="button">Sicherung herunterladen</button>
+              <label for="backup-file">Sicherungsdatei</label>
+              <input id="backup-file" type="file" accept=".pbxbackup" />
+              <button id="backup-restore" type="button">Sicherung wiederherstellen</button>
+            </fieldset>
+            <p id="backup-message" role="status">
+              Während der Übertragung pausiert die Buskommunikation. Nach der Wiederherstellung
+              startet die Bridge neu.
+            </p>
+          </section>
           <section aria-labelledby="restart-title">
             <h2 id="restart-title">Gerät neu starten</h2>
             <p>Startet die Bridge neu. Gespeicherte Einstellungen bleiben erhalten.</p>

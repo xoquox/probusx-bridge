@@ -32,8 +32,10 @@ jobs:
         run: python tools/tag_pruefen.py
       - run: python firmware/tools/verify_firmware.py
       - run: python tools/paket.py
+      - name: Firmware-Prüfsummen für direkten Download bereitstellen
+        run: cp firmware/abbilder/SHA256SUMS dist/FIRMWARE-SHA256SUMS
       - name: GitHub-Veröffentlichung erstellen
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION_TAG: ${{ github.ref_name }}
-        run: gh release create "$VERSION_TAG" dist/*.zip dist/SHA256SUMS --verify-tag --title "ProBusX Bridge $VERSION_TAG" --notes-file AENDERUNGEN.md
+        run: gh release create "$VERSION_TAG" dist/*.zip dist/SHA256SUMS dist/FIRMWARE-SHA256SUMS firmware/abbilder/probusx-bridge-waveshare-ota.bin firmware/abbilder/probusx-bridge-waveshare-usb.bin --verify-tag --latest --title "ProBusX Bridge $VERSION_TAG" --notes-file AENDERUNGEN.md

@@ -31,6 +31,7 @@ def source_files():
             continue
         if path.name.startswith(".env") or path.suffix in {
             ".pbxs",
+            ".pbxbackup",
             ".jsonl",
             ".log",
             ".pyc",

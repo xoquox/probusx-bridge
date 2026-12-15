@@ -70,6 +70,7 @@ def main() -> int:
             run([exe, *map(str, arguments)])
 
         fixture = str(ROOT / "tests/fixtures/hauptwerte.bin")
+        native("tests/backup_test.cpp")
         native("tests/history_store_test.cpp")
         native("tests/history_transfer_test.cpp")
         native("firmware/tests/test_restart_policy.cpp")
