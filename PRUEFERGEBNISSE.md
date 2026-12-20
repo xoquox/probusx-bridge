@@ -2,6 +2,20 @@
 
 Prüfdatum: 15.12.2026.
 
+## Gerätetest am 19.12.2026
+
+Platine: Waveshare ESP32-S3-Relay-1CH-U. Firmware: 3.7.0, ohne Quellcodeanpassung.
+
+- Sicherung vom bisherigen Board laut Nutzer eingespielt.
+- Anschließend gültige Haupt- und FlexBox-Werte sowie Displaydaten empfangen.
+- Beim Diagnoseabruf 3426 CRC-gültige Telegramme und keine CRC-Fehler gezählt.
+- MQTT-Verbindung und alle 61 MQTT-Entities in Home Assistant 2026.12.2 geprüft.
+- Displaykamera über Home Assistant geprüft: PNG mit 160 × 128 Pixeln.
+- Bisherige Entity-IDs und das Heizungsdashboard beim Gerätetausch erhalten.
+
+Regler-Tasten wurden bei diesem Test nicht betätigt.
+Ein separater Sendetest auf dem Relay-Board und ein Stromausfalltest der Wiederherstellung bleiben offen.
+
 ## Sicherung und Wiederherstellung
 
 Die neuen produktiven HTTP-Handler wurden mit ESP-IDF-5.5.0-cJSON und simuliertem Flash geprüft.
@@ -48,7 +62,8 @@ Der neue Vormerkbereich liegt außerhalb von Schema und OTA.
 
 ## Grenzen
 
-Die neuen Tests verwenden Simulatoren. Ein Export oder Import auf dem echten ESP32 wurde nicht ausgeführt.
+Die Softwareprüfungen vom 15.12.2026 verwenden Simulatoren.
+Der ergänzende Gerätetest vom 19.12.2026 ist oben getrennt dokumentiert.
 Ein realer Stromausfall während der Übernahme wurde nicht ausgelöst.
 Private Originalaufnahmen und die vollständige Home-Assistant-Laufzeit wurden nicht erneut geprüft.
 Der RAM-Verlauf ist nicht Teil einer Sicherung.

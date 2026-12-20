@@ -6,15 +6,15 @@ Die Weboberfläche arbeitet auch ohne Home Assistant und ohne MQTT-Broker.
 
 ## Voraussetzungen
 
-- Waveshare ESP32-S3-RS485-CAN / -U mit 16 MiB Flash und 8 MiB Octal-PSRAM.
+- Waveshare ESP32-S3-RS485-CAN / -U oder ESP32-S3-Relay-1CH-U mit 16 MiB Flash und 8 MiB Octal-PSRAM.
 - USB-Datenkabel.
 - Windows oder Linux für die USB-Installation.
 - Ein 2,4-GHz-WLAN.
 - Optional: Home Assistant mit Zugriff auf das lokale Netzwerk.
 
 Die Pinbelegung steht in der [Projektbeschreibung](../README.md).
-Die Firmware nutzt ausschließlich den RS485-Anschluss dieser Platine.
-CAN wird nicht verwendet.
+Die Firmware nutzt den RS485-Anschluss für ProBusX.
+CAN und Relais werden nicht verwendet.
 
 ## Firmwaredateien beziehen
 

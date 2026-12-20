@@ -74,7 +74,13 @@ Weitere neuere Prozeda-Regler mit ProBusX können über angepasste Telegrammzuor
 
 ## Hardware
 
-Aktuell unterstützt: [Waveshare ESP32-S3-RS485-CAN / -U](https://www.waveshare.com/esp32-s3-rs485-can.htm).
+| Platine | Stand |
+| --- | --- |
+| [Waveshare ESP32-S3-RS485-CAN / -U](https://www.waveshare.com/esp32-s3-rs485-can.htm) | Bisherige Zielplatine |
+| Waveshare ESP32-S3-Relay-1CH-U | Empfang, MQTT und Display mit Firmware 3.7.0 am Gerät geprüft |
+
+Beide Platinen verwenden dieselben Firmwaredateien.
+Ein separater Tastentest auf dem Relay-Board steht noch aus.
 
 Weitere ESP32-Platinen benötigen WLAN und/oder LAN, einen Hardware-UART für 1.000.000 Baud und GPIOs für RX, TX und Senderfreigabe.
 Der vorhandene Build setzt einen ESP32-S3 mit 16 MiB Flash und 8 MiB Octal-PSRAM voraus.
