@@ -76,8 +76,8 @@ Weitere neuere Prozeda-Regler mit ProBusX können über angepasste Telegrammzuor
 
 | Platine | Stand |
 | --- | --- |
-| [Waveshare ESP32-S3-RS485-CAN / -U](https://www.waveshare.com/esp32-s3-rs485-can.htm) | Bisherige Zielplatine |
-| [Waveshare ESP32-S3-Relay-1CH / -U](https://www.waveshare.com/esp32-s3-relay-1ch.htm) | Empfang, MQTT, Display und Tasten mit Firmware 3.7.0 geprüft (Variante -U) |
+| [Waveshare ESP32-S3-RS485-CAN / -U](https://www.waveshare.com/esp32-s3-rs485-can.htm) | Voll Funktionsfähig |
+| [Waveshare ESP32-S3-Relay-1CH / -U](https://www.waveshare.com/esp32-s3-relay-1ch.htm) | Voll Funktionsfähig |
 
 Beide Platinen verwenden dieselben Firmwaredateien.
 Die Antennenvariante erfordert keine andere Firmware.
