@@ -6,7 +6,7 @@ Die Weboberfläche arbeitet auch ohne Home Assistant und ohne MQTT-Broker.
 
 ## Voraussetzungen
 
-- Waveshare ESP32-S3-RS485-CAN / -U oder ESP32-S3-Relay-1CH-U mit 16 MiB Flash und 8 MiB Octal-PSRAM.
+- Waveshare ESP32-S3-RS485-CAN / -U oder ESP32-S3-Relay-1CH / -U mit 16 MiB Flash und 8 MiB Octal-PSRAM.
 - USB-Datenkabel.
 - Windows oder Linux für die USB-Installation.
 - Ein 2,4-GHz-WLAN.

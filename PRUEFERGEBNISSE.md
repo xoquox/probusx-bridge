@@ -13,8 +13,11 @@ Platine: Waveshare ESP32-S3-Relay-1CH-U. Firmware: 3.7.0, ohne Quellcodeanpassun
 - Displaykamera über Home Assistant geprüft: PNG mit 160 × 128 Pixeln.
 - Bisherige Entity-IDs und das Heizungsdashboard beim Gerätetausch erhalten.
 
-Regler-Tasten wurden bei diesem Test nicht betätigt.
-Ein separater Sendetest auf dem Relay-Board und ein Stromausfalltest der Wiederherstellung bleiben offen.
+Die Reglerbedienung auf dem Relay-Board wurde am 20.12.2026 durch den Nutzer bestätigt.
+Die Variante ESP32-S3-Relay-1CH ohne `-U` verwendet dieselbe Firmware.
+Der Unterschied liegt in der Antennenbestückung; der dokumentierte Gerätetest betrifft die `-U`-Variante.
+Siehe [Herstellerangaben zu beiden Varianten](https://www.waveshare.com/esp32-s3-relay-1ch.htm).
+Ein Stromausfalltest der Wiederherstellung bleibt offen.
 
 ## Sicherung und Wiederherstellung
 
